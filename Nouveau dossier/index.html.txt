@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piecety - Marché des Pièces Auto en Algérie</title>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .message-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.5s ease-in-out;
+            opacity: 0;
+            transform: translateX(100%);
+        }
+        .message-box.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .category-card:hover .category-icon {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen text-gray-800">
+    <!-- Message Box for alerts -->
+    <div id="message-box" class="message-box bg-white text-gray-800"></div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto p-4 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#" class="text-3xl font-bold text-blue-600 logo">Piecety</a>
+
+            <!-- Search Bar (always visible) -->
+            <div class="flex-1 mx-4 sm:mx-8">
+                <div class="relative">
+                    <input id="search-input" type="text" placeholder="Rechercher une pièce..." class="w-full p-3 pl-10 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-300 shadow-inner">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+
+            <!-- Main Nav (hidden on small screens) -->
+            <nav class="hidden md:flex items-center space-x-6">
+                <!-- Language Dropdown -->
+                <div class="relative group">
+                    <button class="flex items-center space-x-1 font-medium text-gray-600 hover:text-blue-600 transition-colors duration-200">
+                        <span id="current-lang" class="lang-text">FR</span>
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-24 bg-white rounded-lg shadow-lg py-1 hidden group-hover:block transition-all duration-300 z-10">
+                        <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 lang-btn" data-lang="fr">Français</button>
+                        <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 lang-btn" data-lang="en">English</button>
+                        <button class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 lang-btn" data-lang="ar">العربية</button>
+                    </div>
+                </div>
+
+                <a href="#" class="text-gray-600 hover:text-blue-600 font-medium transition-colors duration-200" data-i18n-key="sell">Vendre</a>
+                <a href="#" class="text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-full font-semibold transition-colors duration-200 shadow-md" data-i18n-key="connect">Se connecter</a>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden p-2 text-gray-600 hover:text-blue-600 focus:outline-none">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-40 hidden flex-col p-6 space-y-6 md:hidden">
+        <div class="flex justify-between items-center">
+            <h2 class="text-2xl font-bold text-blue-600" data-i18n-key="menu">Menu</h2>
+            <button id="mobile-menu-close-btn" class="text-gray-600 hover:text-blue-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <a href="#" class="text-xl font-medium text-gray-800 hover:text-blue-600" data-i18n-key="sell">Vendre</a>
+        <a href="#" class="text-xl font-medium text-gray-800 hover:text-blue-600" data-i18n-key="connect">Se connecter</a>
+
+        <div class="pt-4 border-t border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-600" data-i18n-key="language">Langue</h3>
+            <div class="flex space-x-4 mt-2">
+                <button class="p-2 border rounded-md text-sm font-medium lang-btn" data-lang="fr">Français</button>
+                <button class="p-2 border rounded-md text-sm font-medium lang-btn" data-lang="en">English</button>
+                <button class="p-2 border rounded-md text-sm font-medium lang-btn" data-lang="ar">العربية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto p-4 md:p-8">
+
+        <!-- Hero Section -->
+        <section class="text-center py-12 md:py-24 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl shadow-lg mb-8 md:mb-12">
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-4" data-i18n-key="hero_title">Trouvez la bonne pièce pour votre voiture</h1>
+            <p class="text-lg md:text-xl font-light mb-8" data-i18n-key="hero_subtitle">Le marché algérien des pièces automobiles le plus fiable.</p>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="mb-8 md:mb-12">
+            <h2 class="text-2xl md:text-3xl font-bold mb-6 text-center" data-i18n-key="categories_title">Catégories de Pièces</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+                <!-- Category Card Examples with Icons -->
+                <a href="#" class="bg-white rounded-xl shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl category-card">
+                    <div class="p-4 rounded-full bg-blue-100 text-blue-600 mx-auto w-16 h-16 flex items-center justify-center mb-2 transition-transform duration-300 category-icon">
+                        <i class="fas fa-cogs text-3xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg" data-i18n-key="category_engine">Moteur</h3>
+                </a>
+                <a href="#" class="bg-white rounded-xl shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl category-card">
+                    <div class="p-4 rounded-full bg-blue-100 text-blue-600 mx-auto w-16 h-16 flex items-center justify-center mb-2 transition-transform duration-300 category-icon">
+                        <i class="fas fa-brake-disc text-3xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg" data-i18n-key="category_brakes">Freins</h3>
+                </a>
+                <a href="#" class="bg-white rounded-xl shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl category-card">
+                    <div class="p-4 rounded-full bg-blue-100 text-blue-600 mx-auto w-16 h-16 flex items-center justify-center mb-2 transition-transform duration-300 category-icon">
+                        <i class="fas fa-gas-pump text-3xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg" data-i18n-key="category_fuel_system">Système de carburant</h3>
+                </a>
+                <a href="#" class="bg-white rounded-xl shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl category-card">
+                    <div class="p-4 rounded-full bg-blue-100 text-blue-600 mx-auto w-16 h-16 flex items-center justify-center mb-2 transition-transform duration-300 category-icon">
+                        <i class="fas fa-fan text-3xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg" data-i18n-key="category_cooling">Refroidissement</h3>
+                </a>
+                <a href="#" class="bg-white rounded-xl shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl category-card">
+                    <div class="p-4 rounded-full bg-blue-100 text-blue-600 mx-auto w-16 h-16 flex items-center justify-center mb-2 transition-transform duration-300 category-icon">
+                        <i class="fas fa-tire text-3xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg" data-i18n-key="category_tires">Pneus & Jantes</h3>
+                </a>
+                <a href="#" class="bg-white rounded-xl shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl category-card">
+                    <div class="p-4 rounded-full bg-blue-100 text-blue-600 mx-auto w-16 h-16 flex items-center justify-center mb-2 transition-transform duration-300 category-icon">
+                        <i class="fas fa-bolt text-3xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg" data-i18n-key="category_electrical">Électrique</h3>
+                </a>
+                <a href="#" class="bg-white rounded-xl shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl category-card">
+                    <div class="p-4 rounded-full bg-blue-100 text-blue-600 mx-auto w-16 h-16 flex items-center justify-center mb-2 transition-transform duration-300 category-icon">
+                        <i class="fas fa-car-side text-3xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg" data-i18n-key="category_body">Carrosserie</h3>
+                </a>
+                <a href="#" class="bg-white rounded-xl shadow-md p-4 text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl category-card">
+                    <div class="p-4 rounded-full bg-blue-100 text-blue-600 mx-auto w-16 h-16 flex items-center justify-center mb-2 transition-transform duration-300 category-icon">
+                        <i class="fas fa-wrench text-3xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-lg" data-i18n-key="category_tools">Outillage</h3>
+                </a>
+            </div>
+        </section>
+
+        <!-- Filter/Search Section (from original code, improved) -->
+        <section class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+            <h2 class="text-2xl font-bold mb-6" data-i18n-key="filters_title">Filtrer les annonces</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Brand Filter -->
+                <div>
+                    <label for="brand" class="block text-sm font-medium text-gray-700" data-i18n-key="all_brands">Toutes les marques</label>
+                    <select id="brand" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="" data-i18n-key="all_brands">Toutes les marques</option>
+                        <option value="Acura">Acura</option>
+                        <option value="Alfa Romeo">Alfa Romeo</option>
+                        <option value="Alpine">Alpine</option>
+                        <option value="Aston Martin">Aston Martin</option>
+                        <option value="Audi">Audi</option>
+                        <option value="Bentley">Bentley</option>
+                        <option value="BMW">BMW</option>
+                        <option value="Bugatti">Bugatti</option>
+                        <option value="Cadillac">Cadillac</option>
+                        <option value="Chevrolet">Chevrolet</option>
+                        <option value="Chrysler">Chrysler</option>
+                        <option value="Citroën">Citroën</option>
+                        <option value="Dacia">Dacia</option>
+                        <option value="Daihatsu">Daihatsu</option>
+                        <option value="Dodge">Dodge</option>
+                        <option value="DS">DS</option>
+                        <option value="Ferrari">Ferrari</option>
+                        <option value="Fiat">Fiat</option>
+                        <option value="Ford">Ford</option>
+                        <option value="Honda">Honda</option>
+                        <option value="Hyundai">Hyundai</option>
+                        <option value="Infiniti">Infiniti</option>
+                        <option value="Jaguar">Jaguar</option>
+                        <option value="Jeep">Jeep</option>
+                        <option value="Kia">Kia</option>
+                        <option value="Lada">Lada</option>
+                        <option value="Lamborghini">Lamborghini</option>
+                        <option value="Lancia">Lancia</option>
+                        <option value="Land Rover">Land Rover</option>
+                        <option value="Lexus">Lexus</option>
+                        <option value="Lotus">Lotus</option>
+                        <option value="Maserati">Maserati</option>
+                        <option value="Mazda">Mazda</option>
+                        <option value="McLaren">McLaren</option>
+                        <option value="Mercedes-Benz">Mercedes-Benz</option>
+                        <option value="Mini">Mini</option>
+                        <option value="Mitsubishi">Mitsubishi</option>
+                        <option value="Nissan">Nissan</option>
+                        <option value="Opel">Opel</option>
+                        <option value="Peugeot">Peugeot</option>
+                        <option value="Porsche">Porsche</option>
+                        <option value="Renault">Renault</option>
+                        <option value="Rolls-Royce">Rolls-Royce</option>
+                        <option value="Seat">Seat</option>
+                        <option value="Skoda">Skoda</option>
+                        <option value="SsangYong">SsangYong</option>
+                        <option value="Subaru">Subaru</option>
+                        <option value="Suzuki">Suzuki</option>
+                        <option value="Tesla">Tesla</option>
+                        <option value="Toyota">Toyota</option>
+                        <option value="Volkswagen">Volkswagen</option>
+                        <option value="Volvo">Volvo</option>
+                        <!-- Add more options here -->
+                    </select>
+                </div>
+                <!-- Model Filter (Dynamically populated) -->
+                <div id="model-filter-container" class="hidden">
+                    <label for="model" class="block text-sm font-medium text-gray-700" data-i18n-key="all_models">Tous les modèles</label>
+                    <select id="model" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="" data-i18n-key="all_models">Tous les modèles</option>
+                    </select>
+                </div>
+                <!-- Year Filter -->
+                <div>
+                    <label for="year" class="block text-sm font-medium text-gray-700" data-i18n-key="all_years">Toutes années</label>
+                    <select id="year" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="" data-i18n-key="all_years">Toutes années</option>
+                        <!-- Add more options here -->
+                    </select>
+                </div>
+                <!-- Wilaya Filter -->
+                <div>
+                    <label for="wilaya" class="block text-sm font-medium text-gray-700" data-i18n-key="all_wilayas">Toutes wilayas</label>
+                    <select id="wilaya" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="" data-i18n-key="all_wilayas">Toutes wilayas</option>
+                        <!-- Add more options here -->
+                    </select>
+                </div>
+                <!-- Condition Filter -->
+                <div>
+                    <label for="condition" class="block text-sm font-medium text-gray-700" data-i18n-key="condition">État</label>
+                    <select id="condition" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm">
+                        <option value="" data-i18n-key="any_condition">Tout</option>
+                        <option value="new" data-i18n-key="new">Neuf</option>
+                        <option value="used" data-i18n-key="used">Occasion</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-6 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                <button class="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-md font-semibold hover:bg-blue-700 transition-colors duration-200 shadow-md" data-i18n-key="submit_ad">
+                    Soumettre une annonce rapide
+                </button>
+                <button class="w-full sm:w-auto px-6 py-3 bg-gray-200 text-gray-700 rounded-md font-semibold hover:bg-gray-300 transition-colors duration-200 shadow-md" data-i18n-key="reset">
+                    Réinitialiser
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white p-6 md:p-8 mt-auto">
+        <div class="container mx-auto text-center">
+            <p class="text-sm font-light" data-i18n-key="footer_text">&copy; <span id="current-year"></span> Piecety - Marché des Pièces Auto en Algérie. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Language & Mobile Menu -->
+    <script>
+        // Data for translations
+        const translations = {
+            fr: {
+                fr_short: "FR",
+                en_short: "EN",
+                ar_short: "AR",
+                menu: "Menu",
+                sell: "Vendre",
+                connect: "Se connecter",
+                language: "Langue",
+                hero_title: "Trouvez la bonne pièce pour votre voiture",
+                hero_subtitle: "Le marché algérien des pièces automobiles le plus fiable.",
+                categories_title: "Catégories de Pièces",
+                category_engine: "Moteur",
+                category_brakes: "Freins",
+                category_fuel_system: "Système de carburant",
+                category_cooling: "Refroidissement",
+                category_tires: "Pneus & Jantes",
+                category_electrical: "Électrique",
+                category_body: "Carrosserie",
+                category_tools: "Outillage",
+                filters_title: "Filtrer les annonces",
+                all_brands: "Toutes les marques",
+                all_models: "Tous les modèles",
+                all_years: "Toutes années",
+                all_wilayas: "Toutes wilayas",
+                condition: "État",
+                any_condition: "Tout",
+                new: "Neuf",
+                used: "Occasion",
+                submit_ad: "Soumettre une annonce rapide",
+                reset: "Réinitialiser",
+                search_placeholder: "Rechercher une pièce...",
+                footer_text: "&copy; <span id='current-year'></span> Piecety - Marché des Pièces Auto en Algérie. Tous droits réservés."
+            },
+            en: {
+                fr_short: "FR",
+                en_short: "EN",
+                ar_short: "AR",
+                menu: "Menu",
+                sell: "Sell",
+                connect: "Log In",
+                language: "Language",
+                hero_title: "Find the right car part for your vehicle",
+                hero_subtitle: "The most trusted Algerian car parts marketplace.",
+                categories_title: "Parts Categories",
+                category_engine: "Engine",
+                category_brakes: "Brakes",
+                category_fuel_system: "Fuel System",
+                category_cooling: "Cooling",
+                category_tires: "Tires & Rims",
+                category_electrical: "Electrical",
+                category_body: "Body",
+                category_tools: "Tools",
+                filters_title: "Filter Listings",
+                all_brands: "All brands",
+                all_models: "All models",
+                all_years: "All years",
+                all_wilayas: "All wilayas",
+                condition: "Condition",
+                any_condition: "Any",
+                new: "New",
+                used: "Used",
+                submit_ad: "Submit a quick ad",
+                reset: "Reset",
+                search_placeholder: "Search for a part...",
+                footer_text: "&copy; <span id='current-year'></span> Piecety - Car Parts Marketplace in Algeria. All rights reserved."
+            },
+            ar: {
+                fr_short: "FR",
+                en_short: "EN",
+                ar_short: "AR",
+                menu: "القائمة",
+                sell: "بيع",
+                connect: "تسجيل الدخول",
+                language: "اللغة",
+                hero_title: "ابحث عن قطعة الغيار المناسبة لسيارتك",
+                hero_subtitle: "أكثر أسواق قطع غيار السيارات ثقة في الجزائر.",
+                categories_title: "فئات القطع",
+                category_engine: "محرك",
+                category_brakes: "مكابح",
+                category_fuel_system: "نظام الوقود",
+                category_cooling: "التبريد",
+                category_tires: "الإطارات والعجلات",
+                category_electrical: "كهربائي",
+                category_body: "هيكل",
+                category_tools: "أدوات",
+                filters_title: "تصفية الإعلانات",
+                all_brands: "جميع الماركات",
+                all_models: "جميع الموديلات",
+                all_years: "جميع السنوات",
+                all_wilayas: "جميع الولايات",
+                condition: "الحالة",
+                any_condition: "الكل",
+                new: "جديد",
+                used: "مستعمل",
+                submit_ad: "إرسال إعلان سريع",
+                reset: "إعادة تعيين",
+                search_placeholder: "ابحث عن قطعة...",
+                footer_text: "&copy; <span id='current-year'></span> Piecety - سوق قطع غيار السيارات في الجزائر. جميع الحقوق محفوظة."
+            }
+        };
+
+        // Data for car brands and models
+        const car_data = {
+            "Toyota": ["Yaris", "Corolla", "Camry", "Land Cruiser", "Hilux"],
+            "Peugeot": ["208", "308", "301", "2008", "3008", "508"],
+            "Volkswagen": ["Golf", "Polo", "Passat", "Tiguan", "Touareg", "Jetta"],
+            "Renault": ["Clio", "Megane", "Captur", "Duster", "Symbol"],
+            "Hyundai": ["i10", "i20", "Accent", "Tucson", "Santa Fe"],
+            "Kia": ["Picanto", "Rio", "Sportage", "Sorento", "K5"],
+            "Mercedes-Benz": ["Classe C", "Classe E", "Classe S", "GLC", "GLE"],
+            "BMW": ["Série 3", "Série 5", "X3", "X5"],
+            "Ford": ["Focus", "Fiesta", "Kuga", "Ranger"],
+            "Nissan": ["Micra", "Juke", "Qashqai", "Patrol"]
+        };
+
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuCloseBtn = document.getElementById('mobile-menu-close-btn');
+        const langBtns = document.querySelectorAll('.lang-btn');
+        const currentLangDisplay = document.getElementById('current-lang');
+        const body = document.body;
+        const searchInput = document.getElementById('search-input');
+        const brandSelect = document.getElementById('brand');
+        const modelSelect = document.getElementById('model');
+        const modelContainer = document.getElementById('model-filter-container');
+
+        // Custom alert function
+        function showMessage(message, type = 'info') {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = message;
+            messageBox.className = `message-box show`;
+            if (type === 'error') {
+                messageBox.classList.add('bg-red-500', 'text-white');
+            } else {
+                messageBox.classList.add('bg-white', 'text-gray-800');
+            }
+            setTimeout(() => {
+                messageBox.classList.remove('show');
+            }, 3000);
+        }
+
+        // Translation function
+        function setLanguage(lang) {
+            const elements = document.querySelectorAll('[data-i18n-key]');
+            if (translations[lang]) {
+                elements.forEach(el => {
+                    const key = el.getAttribute('data-i18n-key');
+                    if (translations[lang][key]) {
+                        el.innerHTML = translations[lang][key];
+                    }
+                });
+                
+                // Update specific elements
+                searchInput.placeholder = translations[lang].search_placeholder;
+                currentLangDisplay.textContent = translations[lang][`${lang}_short`];
+
+                document.querySelector('html').lang = lang;
+                if (lang === 'ar') {
+                    body.dir = 'rtl';
+                } else {
+                    body.dir = 'ltr';
+                }
+
+                // Re-populate and re-translate model dropdown
+                if (brandSelect.value) {
+                    populateModels(brandSelect.value);
+                } else {
+                    // Update the "All Models" option text even if no brand is selected
+                    modelSelect.innerHTML = `<option value="">${translations[lang].all_models}</option>`;
+                }
+            } else {
+                showMessage("Translation not found for this language.", 'error');
+            }
+        }
+
+        // Event listeners
+        langBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setLanguage(btn.getAttribute('data-lang'));
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('hidden');
+        });
+
+        mobileMenuCloseBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+        });
+
+        // Function to populate the model dropdown
+        function populateModels(brand) {
+            const currentLang = document.querySelector('html').lang;
+            modelSelect.innerHTML = `<option value="">${translations[currentLang].all_models}</option>`;
+            
+            if (brand && car_data[brand]) {
+                modelContainer.classList.remove('hidden');
+                
+                car_data[brand].forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    modelSelect.appendChild(option);
+                });
+            } else {
+                modelContainer.classList.add('hidden');
+            }
+        }
+
+        // Add event listener to the brand dropdown
+        brandSelect.addEventListener('change', (event) => {
+            populateModels(event.target.value);
+        });
+
+        // Set initial language and populate brands on page load
+        window.onload = () => {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            setLanguage('fr');
+        };
+    </script>
+</body>
+</html>
